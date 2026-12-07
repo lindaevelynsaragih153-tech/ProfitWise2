@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProfitWise · Kedai Kopi Pagi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Navigasi utama">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <div><strong>ProfitWise</strong><small>Kedai Kopi Pagi</small></div>
+    </div>
+    <div class="nav-list">
+      <button type="button" class="nav-btn" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg><span>Dashboard</span></button>
+      <button type="button" class="nav-btn" data-view="kasir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg><span>Kasir</span></button>
+      <button type="button" class="nav-btn" data-view="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Menu</span></button>
+      <button type="button" class="nav-btn" data-view="simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Simulator</span></button>
+      <button type="button" class="nav-btn" data-view="laporan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Laporan</span></button>
+      <button type="button" class="nav-btn" data-view="pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Pengaturan</span></button>
+    </div>
+    <p class="side-note">Data tersimpan di browser ini saja dan tidak tersinkron antar perangkat.</p>
+  </nav>
+
+  <main class="main">
+    <div id="storage-banner" class="banner warn" hidden>Penyimpanan browser tidak tersedia (mode pribadi atau diblokir). Data hanya bertahan selama halaman ini terbuka.</div>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view" aria-labelledby="h-dashboard">
+      <header class="page-head"><div><h1 id="h-dashboard">Dashboard</h1><p id="d-date" class="muted"></p></div></header>
+      <div class="stats">
+        <div class="card stat"><span class="label">Pendapatan hari ini</span><strong id="st-revenue">Rp0</strong></div>
+        <div class="card stat"><span class="label">Estimasi laba hari ini</span><strong id="st-profit">Rp0</strong></div>
+        <div class="card stat"><span class="label">Jumlah transaksi</span><strong id="st-count">0</strong></div>
+        <div class="card stat"><span class="label">Target laba bersih bulanan</span><strong id="st-monthly">Rp0</strong><small id="st-monthly-sub" class="muted"></small></div>
+      </div>
+      <div class="card">
+        <div class="row-between"><h2>Target laba harian</h2><strong id="d-daily">Rp0</strong></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="d-progress"><div id="d-progress-bar"></div></div>
+        <p id="d-progress-text" class="muted"></p>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h2>Produk dengan margin rendah</h2><div id="d-lowlist"></div></div>
+        <div class="card"><h2>Transaksi terbaru</h2><div id="d-recent"></div></div>
+      </div>
+      <div class="card"><h2>Wawasan bisnis</h2><ul id="d-insights" class="insights"></ul></div>
+    </section>
+
+    <!-- KASIR -->
+    <section id="view-kasir" class="view" aria-labelledby="h-kasir" hidden>
+      <header class="page-head"><div><h1 id="h-kasir">Kasir</h1><p class="muted">Pilih produk, atur pembayaran, lalu simpan transaksi.</p></div></header>
+      <div class="pos">
+        <div class="card">
+          <label class="field"><span>Cari produk</span><input type="search" id="pos-search" placeholder="Ketik nama produk" autocomplete="off"></label>
+          <div id="pos-grid" class="tiles"></div>
+        </div>
+        <div class="card cart">
+          <div class="row-between"><h2>Keranjang <span id="cart-count" class="pill">0</span></h2><button type="button" id="btn-clear-cart" class="btn ghost small">Kosongkan</button></div>
+          <div id="cart-list"></div>
+          <fieldset class="opts">
+            <legend>Pembayaran</legend>
+            <label class="radio"><input type="radio" name="pay" value="cash" checked> Tunai</label>
+            <label class="radio"><input type="radio" name="pay" value="qris"> QRIS</label>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="chk-member"> Member kampus</label>
+          <dl class="sum">
+            <div><dt>Subtotal</dt><dd id="sum-subtotal">Rp0</dd></div>
+            <div><dt id="sum-discount-label">Diskon</dt><dd id="sum-discount">Rp0</dd></div>
+            <div><dt>Biaya QRIS</dt><dd id="sum-fee">Rp0</dd></div>
+            <div class="total"><dt>Total bayar</dt><dd id="sum-total">Rp0</dd></div>
+            <div><dt>Estimasi laba</dt><dd id="sum-profit">Rp0</dd></div>
+            <div><dt>Margin transaksi</dt><dd id="sum-margin">0,0%</dd></div>
+          </dl>
+          <p id="discount-note" class="muted small-text"></p>
+          <div id="approval-box" class="banner warn" hidden>
+            <p id="approval-text"></p>
+            <label class="check"><input type="checkbox" id="chk-approval"> Bu Maya sudah menyetujui transaksi ini</label>
+          </div>
+          <button type="button" id="btn-checkout" class="btn primary block" disabled>Simpan transaksi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="view-menu" class="view" aria-labelledby="h-menu" hidden>
+      <header class="page-head"><div><h1 id="h-menu">Menu &amp; Margin</h1><p class="muted">Kelola harga, HPP, dan stok. Margin dihitung setelah biaya QRIS.</p></div><button type="button" id="btn-add-product" class="btn primary">Tambah produk</button></header>
+      <div class="card">
+        <label class="field"><span>Cari menu</span><input type="search" id="menu-search" placeholder="Ketik nama menu" autocomplete="off"></label>
+        <div class="table-wrap">
+          <table class="tbl" id="menu-table">
+            <thead><tr><th>Produk</th><th>Kategori</th><th class="num">Harga</th><th class="num">HPP</th><th class="num">Biaya QRIS</th><th class="num">Laba/item</th><th class="num">Margin</th><th class="num">Stok</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="menu-body"></tbody>
+          </table>
+        </div>
+        <p id="menu-empty" class="empty" hidden></p>
+      </div>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section id="view-simulator" class="view" aria-labelledby="h-simulator" hidden>
+      <header class="page-head"><div><h1 id="h-simulator">Simulator Harga</h1><p class="muted">Coba harga baru tanpa mengubah menu. Menu baru berubah setelah Anda menekan “Terapkan harga ke menu”.</p></div></header>
+      <p id="sim-empty" class="empty" hidden>Belum ada produk. Tambahkan produk di halaman Menu terlebih dahulu.</p>
+      <div id="sim-body" class="grid-2">
+        <div class="card">
+          <h2>Masukan simulasi</h2>
+          <label class="field"><span>Produk</span><select id="sim-product"></select></label>
+          <p id="sim-current" class="muted small-text"></p>
+          <div class="form-grid">
+            <label class="field"><span>Harga jual usulan (Rp)</span><input type="number" id="sim-price" min="0" step="500" inputmode="numeric"></label>
+            <label class="field"><span>HPP (Rp)</span><input type="number" id="sim-hpp" min="0" step="100" inputmode="numeric"></label>
+            <label class="field"><span>Biaya QRIS (%)</span><input type="number" id="sim-qris" min="0" max="100" step="0.1" inputmode="decimal"></label>
+            <label class="field"><span>Target margin minimum (%)</span><input type="number" id="sim-target" min="0" max="99" step="1" inputmode="decimal"></label>
+          </div>
+          <p id="sim-error" class="error" role="alert" hidden></p>
+          <div class="btn-row">
+            <button type="button" id="btn-sim-reset" class="btn ghost">Reset simulasi</button>
+            <button type="button" id="btn-sim-apply" class="btn primary">Terapkan harga ke menu</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Hasil simulasi</h2>
+          <div id="sim-banner" class="verdict ok"><strong id="rs-status">-</strong><span id="rs-margin-big"></span></div>
+          <dl class="kv">
+            <div><dt>Harga jual usulan</dt><dd id="rs-price">-</dd></div>
+            <div><dt>HPP</dt><dd id="rs-hpp">-</dd></div>
+            <div><dt>Biaya QRIS</dt><dd id="rs-fee">-</dd></div>
+            <div><dt>Laba per item</dt><dd id="rs-profit">-</dd></div>
+            <div><dt>Margin laba</dt><dd id="rs-margin">-</dd></div>
+            <div><dt>Proyeksi laba 100 item</dt><dd id="rs-proj">-</dd></div>
+            <div><dt>Harga jual minimum untuk target</dt><dd id="rs-min">-</dd></div>
+            <div><dt>Selisih dari harga saat ini</dt><dd id="rs-diff">-</dd></div>
+          </dl>
+          <p id="sim-insight" class="insight-box"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="view-laporan" class="view" aria-labelledby="h-laporan" hidden>
+      <header class="page-head"><div><h1 id="h-laporan">Laporan</h1><p class="muted">Ringkasan penjualan dan laba dari transaksi tersimpan.</p></div><button type="button" id="btn-export" class="btn primary">Ekspor CSV</button></header>
+      <div class="seg" role="group" aria-label="Filter periode">
+        <button type="button" class="seg-btn" data-range="today" aria-pressed="true">Hari ini</button>
+        <button type="button" class="seg-btn" data-range="7" aria-pressed="false">7 hari terakhir</button>
+        <button type="button" class="seg-btn" data-range="30" aria-pressed="false">30 hari terakhir</button>
+        <button type="button" class="seg-btn" data-range="all" aria-pressed="false">Semua transaksi</button>
+      </div>
+      <div class="stats five">
+        <div class="card stat"><span class="label">Total pendapatan</span><strong id="rp-revenue">Rp0</strong></div>
+        <div class="card stat"><span class="label">Total estimasi laba</span><strong id="rp-profit">Rp0</strong></div>
+        <div class="card stat"><span class="label">Jumlah transaksi</span><strong id="rp-count">0</strong></div>
+        <div class="card stat"><span class="label">Rata-rata transaksi</span><strong id="rp-avg">Rp0</strong></div>
+        <div class="card stat"><span class="label">Margin laba</span><strong id="rp-margin">0,0%</strong></div>
+      </div>
+      <div class="card"><h2>Jumlah terjual per produk</h2><div id="rp-products"></div></div>
+      <div class="card">
+        <h2>Riwayat transaksi</h2>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>ID</th><th>Waktu</th><th>Produk</th><th>Bayar</th><th class="num">Diskon</th><th class="num">Pendapatan</th><th class="num">Laba</th><th class="num">Margin</th></tr></thead>
+            <tbody id="rp-history"></tbody>
+          </table>
+        </div>
+        <p id="rp-note" class="muted small-text"></p>
+      </div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="view-pengaturan" class="view" aria-labelledby="h-pengaturan" hidden>
+      <header class="page-head"><div><h1 id="h-pengaturan">Pengaturan</h1><p class="muted">Semua asumsi bisnis dapat diubah di sini.</p></div></header>
+      <div class="banner info">Data disimpan di browser ini (localStorage) dan tidak tersinkron ke perangkat lain. Membersihkan data browser akan menghapusnya.</div>
+      <form id="settings-form" class="card" novalidate>
+        <div class="form-grid">
+          <label class="field"><span>Target margin minimum (%)</span><input type="number" id="set-minMargin" step="0.1" inputmode="decimal"></label>
+          <label class="field"><span>Biaya QRIS (%)</span><input type="number" id="set-qrisFee" step="0.1" inputmode="decimal"></label>
+          <label class="field"><span>Target laba bersih bulanan (Rp)</span><input type="number" id="set-monthlyTarget" step="100000" inputmode="numeric"></label>
+          <label class="field"><span>Biaya tetap bulanan (Rp)</span><input type="number" id="set-fixedCosts" step="100000" inputmode="numeric"></label>
+          <label class="field"><span>Diskon member kampus untuk minuman (%)</span><input type="number" id="set-memberDiscount" step="0.1" inputmode="decimal"></label>
+          <label class="field"><span>Diskon paket minuman + makanan (Rp)</span><input type="number" id="set-bundleDiscount" step="500" inputmode="numeric"></label>
+          <label class="field"><span>Perkiraan pesanan per hari</span><input type="number" id="set-dailyOrders" step="1" inputmode="numeric"></label>
+          <label class="field"><span>Perkiraan pelanggan batal karena antrean (%)</span><input type="number" id="set-cancelRate" step="1" inputmode="decimal"></label>
+          <label class="field"><span>Hari operasional per bulan</span><input type="number" id="set-daysPerMonth" step="1" inputmode="numeric"></label>
+        </div>
+        <p id="set-error" class="error" role="alert" hidden></p>
+        <div class="btn-row">
+          <button type="submit" id="btn-save-settings" class="btn primary">Simpan pengaturan</button>
+        </div>
+      </form>
+      <div class="card">
+        <h2>Data</h2>
+        <p class="muted">Data demo mengganti menu dan transaksi dengan contoh 30 hari. Pengaturan Anda tidak diubah. Reset menghapus semuanya dan mengembalikan 10 menu awal.</p>
+        <div class="btn-row">
+          <button type="button" id="btn-demo" class="btn ghost">Muat data demo</button>
+          <button type="button" id="btn-reset" class="btn danger">Reset semua data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="product-dialog" aria-labelledby="pf-title">
+  <form id="product-form" novalidate>
+    <h2 id="pf-title">Tambah produk</h2>
+    <label class="field"><span>Nama produk</span><input type="text" id="pf-name" maxlength="60" autocomplete="off"></label>
+    <label class="field"><span>Kategori</span><select id="pf-category"><option value="Drink">Minuman</option><option value="Food">Makanan</option></select></label>
+    <div class="form-grid">
+      <label class="field"><span>Harga jual (Rp)</span><input type="number" id="pf-price" min="0" step="500" inputmode="numeric"></label>
+      <label class="field"><span>HPP (Rp)</span><input type="number" id="pf-hpp" min="0" step="100" inputmode="numeric"></label>
+      <label class="field"><span>Stok</span><input type="number" id="pf-stock" min="0" step="1" inputmode="numeric"></label>
+    </div>
+    <p id="pf-preview" class="muted small-text"></p>
+    <p id="pf-error" class="error" role="alert" hidden></p>
+    <div class="btn-row">
+      <button type="button" id="pf-cancel" class="btn ghost">Batal</button>
+      <button type="submit" class="btn primary">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Konfirmasi</h2>
+  <p id="confirm-msg"></p>
+  <div class="btn-row">
+    <button type="button" id="confirm-no" class="btn ghost">Batal</button>
+    <button type="button" id="confirm-yes" class="btn primary">Ya, lanjutkan</button>
+  </div>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
